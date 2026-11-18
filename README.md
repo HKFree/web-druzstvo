@@ -8,6 +8,8 @@ Aktivní tlačítko služby je mírně širší. Při přepnutí se jejich pomě
 
 ## Pro redaktora
 
+Stránka `/tv` zobrazuje v běžné šabloně webu externí plugin SledováníTV s partnerem `hkfree` a jazykem `cz`. Vede na ni odkaz **Více o televizi** v televizní variantě cenové karty a odkaz **Televize** v patičce ve sloupci **Služby**. Její nabídku načítá dodaný skript ze `plugin.sledovanitv.cz`; obsah pluginu se neupravuje v Keystaticu. Při nasazení do podsložky je stránka dostupná například jako `/v2/tv`.
+
 1. Otevřete `https://vase-domena.cz/keystatic` a přihlaste se účtem hkfree přes přihlašovací stránku organizace. Přístup do redakce řídí váš OIDC poskytovatel; pokud správce zapne místní seznam povolených účtů, musí být váš účet také v něm. Ve vývojové verzi se místo toho zobrazí dialog pro jméno a heslo.
 2. V **Novinkách** vyberte článek, nebo tlačítkem **Add** vytvořte nový.
 3. Upravte název, adresu článku (slug), datum, rubriku a krátký úvod. Zvolte **Typ novinky**: **Lokální** má editor textu včetně obrázků, **Facebook** má místo textu pouze pole **Odkaz na Facebooku**. Vložte HTTPS odkaz na příspěvek (facebook.com, fb.com nebo fb.watch).

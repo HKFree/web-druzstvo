@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Televize | hkfree.org" description="Televize přes internet od hkfree.org ve spolupráci se SledováníTV.">
+  <div class="wrap tv-wrap">
+    <div id="m-plugin"></div>
+    <script is:inline id="m-plugin-loader" async defer src="https://plugin.sledovanitv.cz/plugin.js?id=m-plugin&partner=hkfree&lang=cz"></script>
+  </div>
+</Layout>
+
+<style>
+  .tv-wrap{padding-top:48px;padding-bottom:64px}
+  @media(max-width:600px){.tv-wrap{padding-top:32px;padding-bottom:40px}}
+</style>
