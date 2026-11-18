@@ -37,13 +37,14 @@ async function fixture(t) {
   await writeFile(join(live, '.env'), 'OIDC_CLIENT_SECRET=local-test-only\nBASE_PATH=/v2\nWEB_IMAGE=ghcr.io/hkfree/web-druzstvo:latest\n');
   await mkdir(join(live, 'data')); await writeFile(join(live, 'data/editor-content'), 'Keep my content');
   await writeFile(join(bin, 'docker'), `#!/usr/bin/env node
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 const args=process.argv.slice(2);
 appendFileSync(process.env.MOCK_DOCKER_LOG,JSON.stringify(args)+'\\n');
 if(args[0]==='inspect') console.log('web-druzstvo_content');
 else if(args[0]==='compose'&&args[1]==='ps') console.log('old-container');
 else if(args[0]==='compose'&&args[1]==='config') console.log(JSON.stringify({volumes:{content:{name:process.env.MOCK_VOLUME||'web-druzstvo_content'}},services:{web:{environment:{BASE_PATH:'/v2'},image:process.env.WEB_IMAGE}}}));
 else if(args[0]==='compose'&&args[1]==='pull'&&process.env.MOCK_PULL_FAIL==='1') process.exit(1);
+else if(args[0]==='compose'&&args[1]==='run'&&process.env.MOCK_DRAIN_STDIN==='1') readFileSync(0);
 else if(args[0]==='compose'&&args[1]==='run'&&process.env.MOCK_CONFIG_FAIL==='1') process.exit(1);
 else if(args[0]==='compose'&&args[1]==='exec'&&process.env.MOCK_HEALTH_FAIL==='1') process.exit(1);
 `, { mode: 0o755 });
@@ -51,9 +52,28 @@ else if(args[0]==='compose'&&args[1]==='exec'&&process.env.MOCK_HEALTH_FAIL==='1
   const run = (sha = target, extra = {}) => exec('bash', [script, sha, live], { env: {
     ...process.env, PATH: bin + ':' + process.env.PATH, MOCK_DOCKER_LOG: log, ...extra,
   } });
+  const scriptContents = await readFile(script);
+  const runPiped = () => new Promise((done, reject) => {
+    const child = execFile('bash', ['-s', '--', target, live], { env: {
+      ...process.env, PATH: bin + ':' + process.env.PATH, MOCK_DOCKER_LOG: log, MOCK_DRAIN_STDIN: '1',
+    } }, (error, stdout, stderr) => {
+      if (error) reject(Object.assign(error, { stdout, stderr }));
+      else done({ stdout, stderr });
+    });
+    child.stdin.end(scriptContents);
+  });
   const commands = async () => (await readFile(log, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
-  return { live, old, target, git, run, commands };
+  return { live, old, target, git, run, runPiped, commands };
 }
+
+test('deploy passed through SSH stdin still activates the web after the preflight container reads stdin', async t => {
+  const f = await fixture(t);
+  const result = await f.runPiped();
+  const commands = await f.commands();
+  assert.ok(commands.some(args => args[1] === 'up'), 'The script must reach compose up');
+  assert.ok(commands.some(args => args[1] === 'exec'), 'The script must reach its HTTP check');
+  assert.match(result.stdout, /HTTP check passed/);
+});
 
 test('deploy pulls latest before switching, preserves the entire env/content and checks the prefix', async t => {
   const f = await fixture(t);

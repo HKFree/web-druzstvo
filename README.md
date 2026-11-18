@@ -210,6 +210,8 @@ Po nahrání této konfigurace a zapnutí přepínače další push na `main` sp
 
 ### Průběh a případné selhání
 
+CI předává nasazovací skript přes SSH na standardním vstupu Bashe. Pomocné Docker příkazy mají vstup přesměrovaný z `/dev/null`, aby nespotřebovaly zbytek skriptu. Úspěšné nasazení končí zprávou **Deployed …; HTTP check passed**. Samotné vytvoření pomocného kontejneru `web-run-…` ještě neznamená výměnu webové služby.
+
 Skript `deploy/deploy.sh` odmítne lokální změny v serverovém repozitáři a změnu volume s obsahem. Používá zámek, stáhne `main`, přepne checkout na otestované SHA a stáhne `latest` za běhu dosavadního kontejneru. Ověří konfiguraci při spuštění. Serverový `.env` se nijak nepřepisuje. Až potom kontejner vymění; přepnutí může způsobit krátký výpadek. Poté ověří HTTP 200 a HTML z aplikace uvnitř kontejneru, se správným `BASE_PATH`. Tato kontrola neověřuje Apache ani veřejný certifikát.
 
 Při chybě před aktivací obnoví předchozí checkout. Při chybě spuštění nebo následné HTTP kontroly workflow skončí chybou; automatický rollback kontejneru se neprovádí. Zkontrolujte `docker compose ps` a `docker compose logs --tail=100 web`. Pro ruční návrat nastavte v `.env` `WEB_IMAGE=ghcr.io/hkfree/web-druzstvo:sha-ZNAME_FUNKCNI_SHA`, použijte odpovídající `git checkout --detach ZNAME_FUNKCNI_SHA` a spusťte `docker compose pull web` a `docker compose up -d --no-build web`. Obsah volume zůstává zachovaný; jde o návrat aplikace, nikoli obnovu staršího redakčního obsahu.

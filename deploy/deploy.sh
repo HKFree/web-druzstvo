@@ -69,8 +69,11 @@ health_path=${settings#*$'\n'}
 printf 'Pulling latest image; current container stays running.\n'
 docker compose pull web
 # Validate startup settings without starting a listener or modifying content.
-docker compose run --rm --no-deps --entrypoint node web --input-type=module -e \
-  'import { runtimeSettings } from "./scripts/runtime-config.mjs"; runtimeSettings(process.env);'
+# CI supplies this script over SSH stdin. Docker must not consume its remainder.
+printf 'Validating startup configuration...\n'
+docker compose run --rm --no-deps -T --entrypoint node web --input-type=module -e \
+  'import { runtimeSettings } from "./scripts/runtime-config.mjs"; runtimeSettings(process.env);' < /dev/null
+printf 'Startup configuration valid; updating web container...\n'
 
 # From this point a failure may leave the new container running. Keep the checkout
 # on the deployed commit and report failure rather than claiming a rollback.
@@ -85,7 +88,7 @@ for attempt in {1..12}; do
       if (response.status !== 200 || !response.headers.get("content-type")?.includes("text/html")) process.exit(1);
       await response.text();
     }).catch(() => process.exit(1));
-  ' "$health_path"; then
+  ' "$health_path" < /dev/null; then
     printf 'Deployed %s; HTTP check passed at %s.\n' "$revision" "$health_path"
     exit 0
   fi
