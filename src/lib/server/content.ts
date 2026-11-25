@@ -1,4 +1,7 @@
 import { getSecret } from 'astro:env/server';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parse } from 'yaml';
 import type { z } from 'zod';
 import { articleSchema, createContentStore } from './storage.mjs';
 import { publishedNews } from '../news.mjs';
@@ -12,6 +15,16 @@ const files = import.meta.glob('../../content/novinky/*.mdoc', { query: '?raw', 
 const seeds = Object.fromEntries(Object.entries(files).map(([path, text]) => [path.split('/').pop()!.replace(/\.mdoc$/, ''), text]));
 export const contentStore = createContentStore(getSecret('CONTENT_DIR') ?? './data', seeds, basePath);
 export const contactStore = createContactStore(contentStore.root, contactSeed, basePath);
+export async function isNewsSectionVisible() {
+  try {
+    const source = await readFile(join(contentStore.root, 'content/stranky/nastaveni.yaml'), 'utf8');
+    return parse(source)?.hideNews !== true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return true;
+    throw error;
+  }
+}
+
 export async function getPublishedNews() {
   const entries: NewsEntry[] = await contentStore.all();
   return publishedNews(entries);

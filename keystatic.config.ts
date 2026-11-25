@@ -38,6 +38,18 @@ export default config({
   storage: { kind: 'local' },
   ui: { brand: { name: 'hkfree.org · redakce' } },
   singletons: {
+    web: singleton({
+      label: 'Nastavení webu',
+      path: 'content/stranky/nastaveni',
+      format: { data: 'yaml' },
+      schema: {
+        hideNews: fields.checkbox({
+          label: 'Skrýt sekci Novinky',
+          description: 'Skryje sekci na úvodní stránce i odkaz v hlavním menu. Zveřejněné články zůstanou dostupné na svých adresách.',
+          defaultValue: false,
+        }),
+      },
+    }),
     kontakt: singleton({
       label: 'Podrobné kontakty',
       path: 'content/stranky/kontakt',

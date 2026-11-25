@@ -1,6 +1,9 @@
 ---
 import { sitePath } from '../lib/paths';
 import Logo from './Logo.astro';
+import { isNewsSectionVisible } from '../lib/server/content';
+interface Props { showNews?: boolean; }
+const showNews = Astro.props.showNews ?? await isNewsSectionVisible();
 ---
 <div class="statusbar">
   <div class="wrap">
@@ -19,7 +22,7 @@ import Logo from './Logo.astro';
       <a href={sitePath('/#kdo-jsme')}>Kdo jsme</a>
       <a href={sitePath('/#pripojeni')}>Připojení</a>
       <a href={sitePath('/#cena')}>Cena</a>
-      <a href={sitePath('/#novinky')}>Novinky</a>
+      {showNews && <a href={sitePath('/#novinky')}>Novinky</a>}
       <a href={sitePath('/#dokumenty')}>Dokumenty</a>
       <a href={sitePath('/#kontakt')}>Kontakt</a>
       <a class="btn btn-red cta" href={sitePath('/#pripojeni')}>Chci se připojit</a>

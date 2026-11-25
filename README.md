@@ -10,6 +10,8 @@ Kvůli zpětné kompatibilitě se původní adresa `/jak-platit` trvale přesmě
 
 ## Pro redaktora
 
+V Keystaticu otevřete **Nastavení webu**, zaškrtněte **Skrýt sekci Novinky** a uložte. Sekce zmizí z úvodu i z hlavního menu při dalším načtení stránky. Výchozí stav je viditelný. Přehled na `/novinky/` a adresy zveřejněných článků zůstávají dostupné. Nastavení je uložené v trvalém volume.
+
 Stránka `/tv` zobrazuje v běžné šabloně webu externí plugin SledováníTV s partnerem `hkfree` a jazykem `cz`. Vede na ni odkaz **Více o televizi** v televizní variantě cenové karty a odkaz **Televize** v patičce ve sloupci **Služby**. Její nabídku načítá dodaný skript ze `plugin.sledovanitv.cz`; obsah pluginu se neupravuje v Keystaticu. Při nasazení do podsložky je stránka dostupná například jako `/v2/tv`.
 
 1. Otevřete `https://vase-domena.cz/keystatic` a přihlaste se účtem hkfree přes přihlašovací stránku organizace. Přístup do redakce řídí váš OIDC poskytovatel; pokud správce zapne místní seznam povolených účtů, musí být váš účet také v něm. Ve vývojové verzi se místo toho zobrazí dialog pro jméno a heslo.

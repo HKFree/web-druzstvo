@@ -3,10 +3,11 @@ import { sitePath } from '../lib/paths';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
-interface Props { title?: string; description?: string; }
+interface Props { title?: string; description?: string; showNews?: boolean; }
 const {
   title = 'hkfree.org — internetové družstvo',
   description = 'Internet od sousedů, ne od korporace. Komunitní síť v Hradci Králové od roku 2004. 290 Kč měsíčně, bez FUP, bez závazků.',
+  showNews,
 } = Astro.props;
 ---
 <!doctype html>
@@ -23,7 +24,7 @@ const {
   </head>
   <body>
     <a href="#main" class="skip-link">Přejít na obsah</a>
-    <Header />
+    <Header showNews={showNews} />
     <main id="main"><slot /></main>
     <Footer />
     <script>

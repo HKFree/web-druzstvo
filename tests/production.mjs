@@ -105,6 +105,9 @@ test('production OIDC authentication, authorization and live editing', { timeout
   try {
     await start();
     const homepage = await (await anonymous(base + '/')).text();
+    const newsMenuLink = `href="${route('/#novinky')}"`;
+    assert.ok(homepage.includes('id="novinky"'));
+    assert.ok(homepage.includes(newsMenuLink));
     const assertAssets = async html => {
       const assets = [...html.matchAll(/(?:src|href|component-url|renderer-url)="([^"]*_astro\/[^\"]+)"/g)].map(match => match[1]);
       assert.ok(assets.length, 'Rendered pages must contain built assets');
@@ -277,6 +280,15 @@ test('production OIDC authentication, authorization and live editing', { timeout
     result = await update({ additions: [addition(documentPath, documentData(false))], deletions: [] });
     assert.equal(result.status, 200);
 
+    const settingsPath = 'content/stranky/nastaveni.yaml';
+    result = await update({ additions: [addition(settingsPath, 'hideNews: true\n')], deletions: [] });
+    assert.equal(result.status, 200, await result.text());
+    const hiddenHomepage = await (await anonymous(base + '/')).text();
+    assert.ok(!hiddenHomepage.includes('id="novinky"'));
+    assert.ok(!hiddenHomepage.includes(newsMenuLink));
+    assert.ok(!(await (await anonymous(base + '/kontakt/')).text()).includes(newsMenuLink));
+    assert.equal((await anonymous(base + '/novinky/live/')).status, 200);
+
     const staleToken = editor.cookies.get(SESSION_COOKIE);
     assert.equal((await editor.request(base + '/auth/logout', { method: 'POST', headers: { origin: 'https://cizi.example' } })).status, 403);
     assert.equal((await editor.request(base + '/auth/logout', { method: 'POST', headers: { origin } })).status, 303);
@@ -284,12 +296,18 @@ test('production OIDC authentication, authorization and live editing', { timeout
     editor = (await login()).browser;
     await stop();
     await start();
+    assert.ok(!(await (await anonymous(base + '/')).text()).includes('id="novinky"'));
     assert.equal((await anonymous(base + '/novinky/live/')).status, 200);
     assert.match(await (await anonymous(base + '/kontakt/')).text(), /<h1>Živé kontakty<\/h1>/);
     assert.equal((await anonymous(base + '/images/novinky/live/test.png')).status, 200);
     assert.equal(await (await anonymous(documentUrl)).text(), replacementPdf);
     assert.equal((await editor.request(base + '/api/keystatic/tree')).status, 401);
     editor = (await login()).browser;
+    result = await update({ additions: [addition(settingsPath, 'hideNews: false\n')], deletions: [] });
+    assert.equal(result.status, 200, await result.text());
+    const restoredHomepage = await (await anonymous(base + '/')).text();
+    assert.ok(restoredHomepage.includes('id="novinky"'));
+    assert.ok(restoredHomepage.includes(newsMenuLink));
     result = await update({ additions: [], deletions: [{ path }] });
     assert.equal(result.status, 200);
     assert.equal((await anonymous(base + '/novinky/live/')).status, 404);

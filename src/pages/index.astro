@@ -4,10 +4,11 @@ import Layout from '../layouts/Layout.astro';
 import NewsCards from '../components/NewsCards.astro';
 import PriceCard from '../components/PriceCard.astro';
 import Documents from '../components/Documents.astro';
-import { getPublishedNews } from '../lib/server/content';
-const news = await getPublishedNews();
+import { getPublishedNews, isNewsSectionVisible } from '../lib/server/content';
+const showNews = await isNewsSectionVisible();
+const news = showNews ? await getPublishedNews() : [];
 ---
-<Layout>
+<Layout showNews={showNews}>
 
 <div class="hero">
   <div class="mesh-map" aria-hidden="true">
@@ -187,7 +188,7 @@ const news = await getPublishedNews();
 </section>
 
 <!-- novinky -->
-<section class="dim" id="novinky">
+{showNews && <section class="dim" id="novinky">
   <div class="wrap">
     <div class="sec-head rv">
       <div class="eyebrow">novinky</div>
@@ -196,7 +197,7 @@ const news = await getPublishedNews();
     <NewsCards entries={news.slice(0, 3)} />
     <div class="news-actions"><a class="btn btn-dark" href={sitePath('/novinky/')}>Všechny novinky →</a></div>
   </div>
-</section>
+</section>}
 
 <!-- dokumenty + kontakt -->
 <section id="dokumenty">
