@@ -6,6 +6,8 @@ V sekci **Cena** lze tlačítky **Internet** a **Televize** přepnout cenovou ka
 
 Aktivní tlačítko služby je mírně širší. Při přepnutí se jejich poměr šířek během 0,8 sekundy plynule prohodí, i při zapnutém systémovém omezení pohybu.
 
+Kvůli zpětné kompatibilitě se původní adresa `/jak-platit` trvale přesměrovává na sekci **Cena** (`/#cena`). Při nasazení do podsložky se prefix zachová, například `/v2/jak-platit` → `/v2/#cena`.
+
 ## Pro redaktora
 
 Stránka `/tv` zobrazuje v běžné šabloně webu externí plugin SledováníTV s partnerem `hkfree` a jazykem `cz`. Vede na ni odkaz **Více o televizi** v televizní variantě cenové karty a odkaz **Televize** v patičce ve sloupci **Služby**. Její nabídku načítá dodaný skript ze `plugin.sledovanitv.cz`; obsah pluginu se neupravuje v Keystaticu. Při nasazení do podsložky je stránka dostupná například jako `/v2/tv`.

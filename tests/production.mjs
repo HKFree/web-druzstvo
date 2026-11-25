@@ -122,6 +122,11 @@ test('production OIDC authentication, authorization and live editing', { timeout
     const admin = await anonymous(base + '/admin');
     assert.equal(admin.status, 302);
     assert.equal(admin.headers.get('location'), route('/keystatic'));
+    for (const path of ['/jak-platit', '/jak-platit/']) {
+      const payment = await anonymous(base + path);
+      assert.equal(payment.status, 301);
+      assert.equal(payment.headers.get('location'), route('/#cena'));
+    }
     if (prefix) {
       for (const path of ['/api/keystatic/tree', '/keystatic', '/kontakt/']) {
         assert.equal((await anonymous(origin + path, { headers: { 'no-cors': '1' } })).status, 404, path);
